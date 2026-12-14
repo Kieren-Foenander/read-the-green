@@ -28,6 +28,7 @@ import {
   setCourse,
   metresToLip,
 } from "./golf.js";
+import { scoreColour } from "./scoring.js";
 import {
   dailyName,
   dailyRound,
@@ -425,7 +426,7 @@ function frame(now) {
     shot.scored = true;
     timeline.disabled = false;
     finish(shot);
-  } else course.trace(shot.path);
+  } else course.trace(shot.path, scoreColour(shot.score).fill);
 }
 
 replay.onclick = () => {
@@ -497,7 +498,7 @@ function rest() {
     course.follow(angleName, shot.approach);
     showFrame();
     setPlaying(false);
-    course.trace(shot.path);
+    course.trace(shot.path, scoreColour(shot.score).fill);
   } else {
     address(0);
     power = 0;
@@ -517,7 +518,7 @@ function showTotal() {
 }
 
 function finish({ sunk, score, path, lipOut }) {
-  course.trace(path);
+  course.trace(path, scoreColour(score).fill);
 
   if (!sunk) haptic(...(lipOut ? [10, 45, 10] : [7]));
   const end = finished(round);

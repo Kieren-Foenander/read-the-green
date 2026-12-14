@@ -14,6 +14,7 @@ import {
   reducedMotion,
   silence,
 } from "./feedback.js";
+import { scoreColour } from "./scoring.js";
 import { drawPlan, planRatio, shareCard, shareText } from "./share.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -392,7 +393,8 @@ export function openScorecard({
               ? "In the cup!"
               : "Missed";
 
-        const inside = `<i>${i + 1}</i><span>${detail}</span><b>${score}</b>`;
+        const { fill, ink } = scoreColour(score);
+        const inside = `<i style="background: ${fill}; color: ${ink}">${i + 1}</i><span>${detail}</span><b>${score}</b>`;
 
         return `<li>${results[i] ? `<button data-putt="${i}" aria-label="Watch putt ${i + 1}. ${detail}. ${score} points">${inside}</button>` : `<div>${inside}</div>`}</li>`;
       })
@@ -420,6 +422,7 @@ export function openScorecard({
       0,
       0,
       width,
+      scores,
       results.map((result) => result.path),
     );
   }

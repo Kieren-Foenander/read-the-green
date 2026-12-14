@@ -1,4 +1,7 @@
 import * as T from "three";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { landscape, settings } from "./terrain/scenery.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
@@ -474,28 +477,43 @@ export function createCourse(
   guides.visible = grid;
   scene.add(guides);
 
-  const trail = new T.Line(
-    new T.BufferGeometry(),
-    new T.LineBasicMaterial({
-      color: 0xffffea,
-      transparent: true,
-      opacity: 0.6,
-    }),
-  );
+  // The pale edge keeps a green line clear of the grass. Widths are in pixels.
+  const trailLine = new LineMaterial({ linewidth: 3.5 });
 
-  scene.add(trail);
+  const trail = [
+    new LineMaterial({ color: 0xfffef7, linewidth: 6.5 }),
+    trailLine,
+  ].map((material, i) => {
+    material.depthWrite = false;
+    material.transparent = true;
+    const line = new Line2(new LineGeometry(), material);
+    line.renderOrder = 1 + i;
+    line.visible = false;
+    scene.add(line);
 
-  function trace(path) {
-    trail.geometry.dispose();
-    trail.geometry = new T.BufferGeometry();
+    return line;
+  });
 
-    if (path.length)
-      trail.geometry.setFromPoints(
-        path.map(
-          ([x, z, lift]) => new T.Vector3(x, height(x, z) + 0.012 + lift, z),
-        ),
+  let traced = false;
+
+  function showTrail() {
+    for (const line of trail) line.visible = traced && !overview;
+  }
+
+  function trace(path, colour) {
+    trail[0].geometry.dispose();
+    const geometry = new LineGeometry();
+    traced = path.length > 1;
+
+    if (traced) {
+      geometry.setPositions(
+        path.flatMap(([x, z, lift]) => [x, height(x, z) + 0.012 + lift, z]),
       );
-    trail.visible = path.length > 0 && !overview;
+      trailLine.color.set(colour);
+    }
+
+    for (const line of trail) line.geometry = geometry;
+    showTrail();
     render();
   }
 
@@ -903,8 +921,7 @@ export function createCourse(
     switchView() {
       overview = !overview;
       canvas.style.background = overview ? "transparent" : sky;
-      trail.visible =
-        !overview && !!trail.geometry.getAttribute("position")?.count;
+      showTrail();
 
       if (overview) {
         club.visible = false;

@@ -1,4 +1,5 @@
 import { cup, day, greenName, height, radius, starts } from "./golf.js";
+import { scoreColour } from "./scoring.js";
 import { total } from "./store.js";
 
 // World units covered by the plan view, with a little air around the widest green.
@@ -84,7 +85,7 @@ function paintTurf() {
 }
 
 /** Draws the plan into a box. Putts are drawn only when their paths are passed. */
-export function drawPlan(context, left, top, width, paths = []) {
+export function drawPlan(context, left, top, width, scores, paths = []) {
   const scale = width / halfWidth / 2;
 
   const place = ([x, z]) => [
@@ -95,20 +96,28 @@ export function drawPlan(context, left, top, width, paths = []) {
   context.drawImage(paintTurf(), left, top, width, width / planRatio);
   context.lineJoin = context.lineCap = "round";
 
-  for (const path of paths) {
+  for (const [i, path] of paths.entries()) {
+    const { fill } = scoreColour(scores[i]);
     context.beginPath();
 
     for (const point of path) context.lineTo(...place(point));
+    // The pale edge keeps a green line clear of the grass.
     context.strokeStyle = "#fffef7";
-    context.lineWidth = width / 170;
+    context.lineWidth = width / 72;
+    context.stroke();
+    context.strokeStyle = fill;
+    context.lineWidth = width / 125;
     context.stroke();
 
     if (Math.hypot(path.at(-1)[0] - cup[0], path.at(-1)[1] - cup[1]) < 0.16)
       continue;
     context.beginPath();
-    context.arc(...place(path.at(-1)), width / 95, 0, 7);
-    context.fillStyle = "#fffef7";
+    context.arc(...place(path.at(-1)), width / 75, 0, 7);
+    context.fillStyle = fill;
     context.fill();
+    context.strokeStyle = "#fffef7";
+    context.lineWidth = width / 260;
+    context.stroke();
   }
 
   const [x, y] = place(cup),
@@ -135,17 +144,21 @@ export function drawPlan(context, left, top, width, paths = []) {
   context.font = `700 ${width / 34}px "DM Sans Variable", sans-serif`;
   starts.forEach((start, i) => {
     const [startX, startY] = place(start);
+    const { fill, ink } = scoreColour(scores[i]);
     context.beginPath();
     context.arc(startX, startY, width / 36, 0, 7);
-    context.fillStyle = "#193e32";
+    context.fillStyle = fill;
     context.fill();
-    context.fillStyle = "#fff";
+    context.strokeStyle = "#fffef7";
+    context.lineWidth = width / 260;
+    context.stroke();
+    context.fillStyle = ink;
     context.fillText(i + 1, startX, startY + width / 400);
   });
 }
 
 const token = (score) =>
-  score === 100 ? "🕳️" : score >= 80 ? "🟩" : score >= 60 ? "🟨" : "🟧";
+  score === 100 ? "🕳️" : score >= 80 ? "🟩" : score >= 50 ? "🟨" : "🟥";
 
 /** A quiet brag only. Nobody needs to announce the bottom half. */
 const brag = (topPercent) =>
@@ -174,25 +187,27 @@ export async function shareCard(title, scores, topPercent) {
   const serif = '"DM Serif Display", serif',
     sans = '"DM Sans Variable", sans-serif';
 
-  write("Read the Green", 130, `italic 62px ${serif}`);
-  write(title.toUpperCase(), 232, `700 30px ${sans}`, "#7b6236");
-  write(greenName, 330, `92px ${serif}`);
-  drawPlan(context, 110, 372, 860);
+  write("Read the Green", 112, `italic 62px ${serif}`);
+  write(title.toUpperCase(), 200, `700 30px ${sans}`, "#7b6236");
+  write(greenName, 292, `92px ${serif}`);
+  drawPlan(context, 110, 322, 860, scores);
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
-  write(String(total(scores)), 1120, `190px ${serif}`);
-  write(`out of 300${brag(topPercent)}`, 1178, `600 36px ${sans}`, "#55695c");
+  write(String(total(scores)), 1062, `190px ${serif}`);
+  write(`out of 300${brag(topPercent)}`, 1120, `600 36px ${sans}`, "#55695c");
   scores.forEach((score, i) => {
     const x = 540 + (i - 1) * 210;
+    const { fill, ink } = scoreColour(score);
     context.beginPath();
-    context.roundRect(x - 90, 1220, 180, 70, 35);
-    context.fillStyle =
-      score === 100 ? "#193e32" : score >= 80 ? "#cfe0b4" : "#eadfbd";
+    context.roundRect(x - 90, 1156, 180, 70, 35);
+    context.fillStyle = fill;
     context.fill();
     context.font = `700 30px ${sans}`;
-    context.fillStyle = score === 100 ? "#fff" : "#193e32";
-    context.fillText(score === 100 ? "In the cup" : score, x, 1267, 156);
+    context.fillStyle = ink;
+    context.fillText(score === 100 ? "In the cup" : score, x, 1203, 156);
   });
+
+  write(location.host, 1298, `700 34px ${sans}`);
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
