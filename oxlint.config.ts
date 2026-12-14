@@ -6,7 +6,7 @@ export default defineConfig({
     ".claude/**",
     ".codex/**",
     ".cursor/**",
-    ".cloudflare/**",
+    ".alchemy/**",
     "dist/**",
     "src/routeTree.gen.ts",
     "tools/oxlint/anti-slop/**",

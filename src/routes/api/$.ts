@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { env } from "cloudflare:workers";
 import { handleApi } from "../../server/api";
 
 export const Route = createFileRoute("/api/$")({
   server: {
     handlers: {
-      ANY: ({ request }) => handleApi(request, env),
+      ANY: async ({ request }) => {
+        // Loaded on demand because the build prerenders the page in Node, which has no such module.
+        const { env } = await import("cloudflare:workers");
+
+        return handleApi(request, env);
+      },
     },
   },
 });

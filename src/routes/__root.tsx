@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-router";
 import styles from "../../style.css?url";
 
-const site = "https://read-the-green.kfoenander98.workers.dev";
+const site = "https://readthegreengame.com";
 
 const description =
   "One green a day, three putts. Read the slope, pick your line and see how you rank. Free in your browser with no account.";

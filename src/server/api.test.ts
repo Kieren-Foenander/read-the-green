@@ -17,7 +17,7 @@ const server = new Miniflare({
     {
       config: {
         name: "api-test",
-        compatibilityDate: "2026-12-13",
+        compatibilityDate: "2026-11-24",
         manifest: {
           mainModule: "index.js",
           modules: {
