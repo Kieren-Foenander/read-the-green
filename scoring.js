@@ -43,3 +43,14 @@ export function missScore(leave, length, radius) {
 
   return Math.max(0, Math.min(99, Math.round(closeness * share(radius))));
 }
+
+/** Gold is kept for the cup. `ink` is readable on top of `fill`. */
+export function scoreColour(score) {
+  if (score === 100) return { fill: "#e3b008", ink: "#2b2203" };
+
+  if (score >= 80) return { fill: "#1f8a4c", ink: "#ffffff" };
+
+  if (score >= 50) return { fill: "#ffe23f", ink: "#2b2a12" };
+
+  return { fill: "#d63a2c", ink: "#ffffff" };
+}
