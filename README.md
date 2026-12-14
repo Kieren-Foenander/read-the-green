@@ -48,6 +48,8 @@ bun run dev
 
 A bot comments each preview's address on its pull request. Pull requests from forks get the checks but no preview. Alchemy refuses to delete `prod`.
 
+Cloudflare Web Analytics counts visits to the live site without cookies. It is switched on for the zone in the Cloudflare dashboard, which adds its script to the pages, so nothing here mentions it and previews are not counted.
+
 GitHub Actions needs two repository secrets, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs these account permissions: Workers Scripts Write, D1 Write, Secrets Store Write and Account Settings Write. It also needs Zone Read, Workers Routes Write and Dynamic URL Redirects Write on the zone of the live domain. To deploy from your machine, sign in once with `bun alchemy profile edit`.
 
 Migrations only go forward. Add a new file rather than editing one that has been deployed.
@@ -56,7 +58,7 @@ Migrations only go forward. Add a new file rather than editing one that has been
 
 - **Game** (`main.js`, `scene.js`, `golf.js`): Three.js rendering and a deterministic putting simulation. `index.html` holds the markup.
 - **Scoring** (`scoring.js`): turns where a missed putt finished into points. The browser and the Worker share it, so deploy them together when it changes.
-- **Site** (`src/routes/`): a [TanStack Start](https://tanstack.com/start) app on Cloudflare Workers. It prerenders the page and serves the API.
+- **Site** (`src/routes/`): a [TanStack Start](https://tanstack.com/start) app on Cloudflare Workers. It prerenders the game, the About page and `sitemap.xml`, and serves the API.
 - **API** (`src/server/`): [Effect](https://effect.website) v4. The browser sends aim and power, never a score. The Worker replays the putts with the same simulation and stores the result.
 - **Data** (`migrations/`, `src/server/sql/`): Cloudflare D1. [Reylo](https://reylo.dev) types each query from a schema file that `bun run db:types` builds from the migrations, so a query that does not match the schema fails the type check. Browsers are stored only as a hash of their cookie.
 - **Greens** (`terrain/`): the daily calendar, practice pool and the solver that verifies them. See [terrain/README.md](terrain/README.md) for how to add more.

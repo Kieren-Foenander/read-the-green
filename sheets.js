@@ -1,5 +1,5 @@
 import { Download, Flame, Play, Share, X, createElement } from "lucide";
-import { greenName, practiceCount } from "./golf.js";
+import { greenName } from "./golf.js";
 import { standing } from "./api.js";
 import { clearStatistics, save, state, statistics, total } from "./store.js";
 import {
@@ -22,6 +22,9 @@ export const sheet = $("dialog");
 
 const article = $("article"),
   grab = $("#grab");
+
+// The page arrives with the instructions already in the sheet, so search engines can read them.
+const help = article.innerHTML;
 
 $("#close").replaceChildren(createElement(X));
 
@@ -99,21 +102,7 @@ export function tickCountdowns() {
 }
 
 export function openHelp() {
-  open(
-    `<small>How to play</small>
-    <h2 id="sheet-title">One green, three putts</h2>
-    <ol class="how">
-      <li><b>Read it.</b> The grid bends with the ground. Overview shows the whole green from above and Pan looks around from the ball.</li>
-      <li><b>Pull back.</b> Down adds power. Left aims right and right aims left, like drawing back a slingshot. Lift your finger and the shot stays set.</li>
-      <li><b>Putt.</b> The dotted line shows direction, not the break. Give it more uphill and less downhill.</li>
-    </ol>
-    <p>The cup is worth 100. A miss scores by how close you finish for the length of the putt. Finish no closer than you started and it’s 0.</p>
-    <p>The fringe costs you points, the rough takes most of them and running off the course scores 0. Three putts make a round out of 300.</p>
-    <p>Everyone gets the same daily green and one try at it. A new one opens at midnight your time. Practice has ${practiceCount} more greens and never affects your daily score.</p>
-    <p>After a putt, switch between Chase, Side and Aerial to watch it again.</p>
-    <p class="keys"><span><kbd>←</kbd> <kbd>→</kbd> aim</span><span><kbd>↑</kbd> <kbd>↓</kbd> power</span><span><kbd>Enter</kbd> putt</span><span><kbd>Esc</kbd> start over</span></p>
-    <button class="primary" id="got">Got it</button>`,
-  );
+  open(help);
   $("#got").onclick = () => sheet.close();
 }
 

@@ -5,13 +5,9 @@ import {
   createRootRoute,
 } from "@tanstack/react-router";
 import styles from "../../style.css?url";
+import { site } from "../site";
 
-const site = "https://readthegreengame.com";
-
-const description =
-  "One green a day, three putts. Read the slope, pick your line and see how you rank. Free in your browser with no account.";
-
-// Keep in step with the <head> of index.html, which only supplies the body markup here.
+// What every page shares. Each route adds its own title, description and address.
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -20,8 +16,6 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { title: "Read the Green · A daily putting game" },
-      { name: "description", content: description },
       { name: "theme-color", content: "#f8f6ee" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Read the Green" },
@@ -30,18 +24,16 @@ export const Route = createRootRoute({
         content: "default",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: `${site}/` },
-      { property: "og:title", content: "Read the Green" },
-      {
-        property: "og:description",
-        content: "One green a day. Three putts. How close can you get?",
-      },
+      { property: "og:site_name", content: "Read the Green" },
       // Link previews need an absolute image address.
       { property: "og:image", content: `${site}/og.png` },
+      {
+        property: "og:image:alt",
+        content: "Read the Green, a daily putting game",
+      },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "canonical", href: `${site}/` },
       { rel: "stylesheet", href: styles },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
