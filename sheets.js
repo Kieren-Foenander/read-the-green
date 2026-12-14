@@ -6,6 +6,7 @@ import {
   applyMotion,
   countUp,
   enableAudio,
+  applyHaptics,
   haptic,
   hapticSupport,
   isApple,
@@ -144,13 +145,13 @@ function installRow() {
 
 export function openSettings({ today, cleared }) {
   const row = (id, name, detail, on, disabled = false) =>
-    `<label class="row"><span><b>${name}</b><small>${detail}</small></span><input type="checkbox" role="switch" id="${id}" ${on ? "checked" : ""} ${disabled ? "disabled" : ""} /></label>`;
+    `<label class="row"><span><b>${name}</b><small>${detail}</small></span><input type="checkbox" ${hapticSupport === "basic" ? "switch" : ""} role="switch" id="${id}" ${on ? "checked" : ""} ${disabled ? "disabled" : ""} /></label>`;
 
   const { settings } = state;
 
   const support = {
     full: "Feel the power build, the strike and the cup",
-    basic: "Light taps, where iOS allows them",
+    basic: "Feel buttons and the power build",
     none: "This device can’t vibrate",
   };
 
@@ -183,6 +184,7 @@ export function openSettings({ today, cleared }) {
   });
   onChange("#set-haptics", (on) => {
     settings.haptics = on;
+    applyHaptics();
     haptic(14, 60, 22);
   });
   onChange("#set-motion", (on) => {

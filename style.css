@@ -61,8 +61,7 @@ small {
   outline: 3px solid #d08a1d;
   outline-offset: 2px;
 }
-.sr-only,
-.tick-switch {
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -70,8 +69,22 @@ small {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.tick-switch {
-  pointer-events: none;
+
+/* Native iOS switches that make taps and the pull of the putter tick */
+.drag-switch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  touch-action: none;
+}
+.no-haptics :is(.drag-switch, [data-haptic-trigger]),
+:disabled > [data-haptic-trigger],
+#course:is(.overhead, .following, .resting, .swapping) .drag-switch,
+#course:has(#look[aria-pressed="true"]) .drag-switch {
+  display: none;
 }
 
 /* Header and modes */

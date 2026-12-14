@@ -45,6 +45,8 @@ bun run dev
 - **Greens** (`terrain/`): the daily calendar, practice pool and the solver that verifies them. See [terrain/README.md](terrain/README.md) for how to add more.
 - **Lint rules** (`tools/oxlint/anti-slop/`): a vendored copy of Dillon Mulroy's [anti-slop](https://github.com/dmmulroy/anti-slop).
 
+On iPhone, `touch.js` supplies the haptics. Safari cannot vibrate and only ticks when a finger really taps or crosses a native switch, so invisible switches sit under the buttons and, while you aim, the green.
+
 ## Credits
 
 Putting sounds are CC0 recordings. See [assets/audio/README.md](assets/audio/README.md).

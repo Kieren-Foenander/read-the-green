@@ -48,6 +48,7 @@ import {
   celebrate,
   countUp,
   enableAudio,
+  dragHaptics,
   haptic,
   playSound,
   reducedMotion,
@@ -70,6 +71,7 @@ const $ = (s) => document.querySelector(s);
 const canvas = $("canvas"),
   panel = $("#panel");
 
+const drags = dragHaptics(canvas);
 const original = panel.innerHTML;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -653,9 +655,9 @@ canvas.addEventListener(
   { passive: false },
 );
 
-canvas.onpointerdown = (e) => {
+function begin(e) {
   if (pointers.size >= 2 || !start) return;
-  canvas.setPointerCapture(e.pointerId);
+  e.currentTarget.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, point(e));
 
   if (pointers.size === 2) {
@@ -678,15 +680,15 @@ canvas.onpointerdown = (e) => {
         : "shot";
 
   drag = { type, ...point(e), angle, power };
-};
+}
 
 // A detent every tenth of the meter, with a firm stop at each end.
 function feelPower(before) {
   if (power === before) return;
 
-  if (power === 1 || power === 0) haptic(16);
+  if (power === 1 || power === 0) drags.tick(16);
   else if (Math.floor(power * 10) !== Math.floor(before * 10))
-    haptic(Math.round(4 + power * 6));
+    drags.tick(Math.round(4 + power * 6));
 }
 
 function move(e) {
@@ -726,19 +728,21 @@ function move(e) {
   }
 }
 
-canvas.onpointermove = move;
-
 function end(e) {
   if (!pointers.delete(e.pointerId)) return;
   drag = null;
 }
 
-canvas.onpointerup = (e) => {
-  move(e);
-  end(e);
-};
+for (const target of new Set([canvas, drags.surface])) {
+  target.onpointerdown = begin;
+  target.onpointermove = move;
+  target.onpointerup = (e) => {
+    move(e);
+    end(e);
+  };
 
-canvas.onlostpointercapture = canvas.onpointercancel = end;
+  target.onlostpointercapture = target.onpointercancel = end;
+}
 
 window.onkeydown = (e) => {
   if (sheet.open || drag || !course) return;
