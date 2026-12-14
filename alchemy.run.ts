@@ -40,11 +40,18 @@ export default Alchemy.Stack(
     const production = (yield* Alchemy.Stage) === "prod";
 
     const site = yield* Cloudflare.Website.Vite("Website", {
-      // The name sets the address. Other stages get a generated one.
       name: production ? "read-the-green" : undefined,
+      // Streaks belong to one address, so the live game has only this one.
+      domain: production
+        ? {
+            name: "readthegreengame.com",
+            zoneId: "03e52d902d6ab6a43ba9a15b35e3a2ca",
+            redirects: ["www.readthegreengame.com"],
+          }
+        : undefined,
       // The newest date the workerd inside `alchemy dev` accepts.
       compatibility: { date: "2026-11-24" },
-      workersDev: { enabled: true, previewsEnabled: false },
+      workersDev: { enabled: !production, previewsEnabled: false },
       observability: { enabled: true },
       assets: { runWorkerFirst: ["/api/*"] },
       env: { DB: database(production) },

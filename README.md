@@ -2,7 +2,7 @@
 
 A daily putting game for your phone. Everyone gets the same green and three putts. Read the slope, pick a line, and see how your round ranks.
 
-**Play: https://read-the-green.kfoenander98.workers.dev**
+**Play: https://readthegreengame.com**
 
 ## Play
 
