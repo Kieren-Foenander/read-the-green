@@ -271,7 +271,7 @@ try {
     await page.click("#new-green");
     await open();
     names.add(await text("h1"));
-    assert.match(await text("#title"), /Practice green/);
+    assert.match(await text("#title"), /^Green \d+$/);
   }
 
   assert.ok(names.size > 1);
@@ -305,7 +305,7 @@ try {
     await page.waitForTimeout(150);
 
     const spills = await page.evaluate(() =>
-      [...document.querySelectorAll("#app button, #panel, h1")]
+      [...document.querySelectorAll("#app button, #panel, #heading, h1")]
         .map((element) => [element.id, element.getBoundingClientRect()])
         .flatMap(([id, box]) =>
           box.width &&

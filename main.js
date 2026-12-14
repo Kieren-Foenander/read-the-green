@@ -5,7 +5,6 @@ import {
   RotateCcw,
   ChartNoAxesColumn,
   CircleQuestionMark,
-  MousePointer2,
   Grid3X3,
   Map as MapIcon,
   Eye,
@@ -81,15 +80,11 @@ function icon(id, symbol) {
 
 icon("#bolt", Zap);
 
-icon("#stats", ChartNoAxesColumn);
-
 icon("#help", CircleQuestionMark);
 
 icon("#settings", Settings2);
 
-icon("#streak span", Flame);
-
-icon("#new-green span", Shuffle);
+icon("#new-green", Shuffle);
 
 icon("#look span", Orbit);
 
@@ -118,16 +113,16 @@ let mode = "daily",
   drag,
   ready = false;
 
-const title = () =>
-  mode === "daily"
-    ? dailyName(date)
-    : state.practice.replayOf === null
-      ? `Practice green ${state.practice.number}`
-      : `Practice · ${dailyName(state.practice.replayOf)}`;
+/** Short enough to sit beside the tabs, which already name the mode. */
+const label = () => {
+  if (mode === "daily") return dailyName(date);
 
-function hint(message) {
-  $("#hint").textContent = message;
-}
+  const { number, replayOf } = state.practice;
+
+  return replayOf === null ? `Green ${number}` : dailyName(replayOf);
+};
+
+const title = () => (mode === "daily" ? label() : `Practice · ${label()}`);
 
 $("#plus").onclick = () => course.zoom(1.25);
 
@@ -140,22 +135,11 @@ let looking = false;
 function setLooking(value) {
   looking = value;
 
-  if (overview) {
-    if (ready) hint("Inspect the terrain · Return to Ball view to aim");
-
-    return;
-  }
+  if (overview) return;
 
   $("#look").ariaPressed = String(value);
   $("#look b").textContent = value ? "Aim" : "Pan";
   icon("#look span", value ? LocateFixed : Orbit);
-
-  if (ready)
-    hint(
-      value
-        ? "Drag left or right to pan · Tap Aim when ready"
-        : "Pull opposite your aim · Down for power",
-    );
 }
 
 $("#look").onclick = () => setLooking(!looking);
@@ -199,8 +183,6 @@ function reset() {
   setLooking(false);
   drag = null;
   angle = bearing;
-  hint("Pull opposite your aim · Down for power");
-  $("#hint").prepend(createElement(MousePointer2));
   draw();
 }
 
@@ -256,7 +238,7 @@ function play(nextMode, { instant = false } = {}) {
   }
 
   $("#play").setAttribute("aria-labelledby", mode + "-tab");
-  $("#title").textContent = title();
+  $("#title").textContent = label();
   $("h1").textContent = greenName;
   $("#new-green").hidden = mode === "daily";
   showStreak();
@@ -310,16 +292,15 @@ $("#new-green").onclick = () => {
 };
 
 function showStreak() {
-  const pill = $("#streak");
-  pill.hidden = mode !== "daily";
   const { streak, playedToday } = statistics(today(), standing);
-  pill.classList.toggle("lit", playedToday);
-  pill.querySelector("b").textContent = streak
-    ? `${streak} day${streak > 1 ? "s" : ""}`
-    : "Start a streak";
-  pill.ariaLabel = streak
-    ? `${streak} day streak${playedToday ? "" : ". Play today to keep it"}. Open statistics`
-    : "No streak yet. Open statistics";
+  const button = $("#stats");
+  icon("#stats span", streak ? Flame : ChartNoAxesColumn);
+  button.classList.toggle("streak", streak > 0);
+  button.classList.toggle("lit", playedToday);
+  button.querySelector("b").textContent = streak || "";
+  button.ariaLabel = streak
+    ? `Statistics. ${streak} day streak${playedToday ? "" : ", play today to keep it"}`
+    : "Statistics";
 }
 
 const strokeDuration = 0.6;
@@ -490,8 +471,6 @@ function shoot() {
   if (mode === "daily" && finished(round)) void submitRound(date);
   elapsed = 0;
   selectCamera(angleName);
-
-  hint("Switch cameras or drag sideways to look around");
   playFromStart();
 }
 
@@ -532,7 +511,6 @@ function rest() {
 function showTotal() {
   const stale = mode === "daily" && date !== today();
   panel.innerHTML = `<div class="result"><span class="label">${mode === "daily" ? (stale ? "A new green is ready" : `Next green ${countdown()}`) : "Practice round"}</span><strong>${total(round.scores)} / 300</strong></div><button class="primary">${stale ? "Play" : "Scorecard"}</button>`;
-  hint(shot ? "Choose a camera to watch it again" : "Today’s round is in");
   $("#panel button").onclick = stale
     ? () => play("daily")
     : () => scorecard(false);
@@ -548,9 +526,9 @@ function finish({ sunk, score, path, lipOut }) {
     panel.contains(document.activeElement) ||
     document.activeElement === document.body;
 
-  panel.innerHTML = `<div class="result ${sunk ? "sunk" : ""}"><span class="label">${describe(shot)}</span><strong><span id="score">${score}</span> / 100</strong></div><button class="primary">${end ? "Scorecard" : "Next putt"} →</button>`;
-  hint(`Total ${total(round.scores)} / 300 · Choose a camera to replay`);
-  $("#spoken").textContent = `${describe(shot)} ${score} points.`;
+  panel.innerHTML = `<div class="result ${sunk ? "sunk" : ""}"><span class="label">${describe(shot)}</span><strong><span id="score">${score}</span> / 100${round.scores.length > 1 ? `<em>${total(round.scores)} total</em>` : ""}</strong></div><button class="primary">${end ? "Scorecard" : "Next putt"} →</button>`;
+  $("#spoken").textContent =
+    `${describe(shot)} ${score} points. Total ${total(round.scores)}.`;
   countUp($("#score"), score);
   const button = $("#panel button");
   button.onclick = end
@@ -617,7 +595,7 @@ $("#settings").onclick = () => {
   });
 };
 
-$("#stats").onclick = $("#streak").onclick = () => {
+$("#stats").onclick = () => {
   haptic(6);
   openStatistics({
     today: today(),
@@ -717,7 +695,6 @@ function move(e) {
       state.coached = true;
       save();
       $("#coach").classList.remove("shown");
-      hint("Lift your finger to keep it · Press Putt when ready");
     }
 
     draw();

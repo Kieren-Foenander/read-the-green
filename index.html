@@ -46,7 +46,8 @@
         </div>
         <nav aria-label="Game menu">
           <button id="help" aria-label="How to play"></button
-          ><button id="stats" aria-label="Statistics"></button
+          ><button id="stats" aria-label="Statistics">
+            <span></span><b></b></button
           ><button id="settings" aria-label="Settings"></button>
         </nav>
       </header>
@@ -71,16 +72,13 @@
             Practice
           </button>
         </div>
-        <button id="streak" class="pill"><span></span><b></b></button>
-        <button id="new-green" class="pill" hidden>
-          <span></span><b>New green</b>
-        </button>
-      </div>
-      <main id="play" role="tabpanel" aria-labelledby="daily-tab">
-        <section id="heading">
+        <div id="heading">
           <small id="title">Daily putting</small>
           <h1>&nbsp;</h1>
-        </section>
+        </div>
+        <button id="new-green" aria-label="New green" hidden></button>
+      </div>
+      <main id="play" role="tabpanel" aria-labelledby="daily-tab">
         <div id="course" class="swapping">
           <canvas
             tabindex="0"
@@ -154,7 +152,6 @@
             <button id="return" class="primary">Back to ball</button>
             <button id="putt" class="primary" disabled>Putt</button>
           </div>
-          <div id="hint" aria-live="polite"></div>
         </footer>
       </main>
       <dialog aria-labelledby="sheet-title">
