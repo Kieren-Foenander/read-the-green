@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "types": ["vite/client", "node"],
+    "types": ["vite/client", "node", "@cloudflare/workers-types"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "allowJs": true,
@@ -15,11 +15,5 @@
     "skipLibCheck": true
   },
   "contentMappers": [{ "package": "reylo" }],
-  "include": [
-    "src",
-    ".cloudflare/types",
-    "cloudflare.config.ts",
-    "vite.config.ts",
-    "oxlint.config.ts"
-  ]
+  "include": ["src", "alchemy.run.ts", "vite.config.ts", "oxlint.config.ts"]
 }

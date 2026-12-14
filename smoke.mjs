@@ -1,15 +1,35 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 
 // Set BASE_URL to play a site that is already running.
 let server;
 let base = process.env.BASE_URL;
 
 if (!base) {
-  const { createServer } = await import("vite");
-  server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
-  await server.listen();
-  base = server.resolvedUrls.local[0];
+  // Its own stage, so it runs beside `bun run dev`.
+  server = spawn("alchemy", ["dev", "--stage", "smoke", "--no-input"], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+
+  let log = "";
+
+  for await (const chunk of server.stdout.iterator({
+    destroyOnReturn: false,
+  })) {
+    log += chunk;
+    base = log.match(/ready at (http:\S+)/)?.[1];
+
+    if (base || log.includes("apply failed")) break;
+  }
+
+  // Keep reading, or a full pipe would stall the server.
+  server.stdout.resume();
+
+  if (!base) {
+    server.kill();
+    throw new Error(`The site did not start.\n${log}`);
+  }
 }
 
 const storageKey = "read-the-green:2";
@@ -324,5 +344,5 @@ try {
   console.log("Smoke test passed");
 } finally {
   await browser?.close();
-  await server?.close();
+  server?.kill();
 }

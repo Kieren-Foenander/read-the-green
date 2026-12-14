@@ -16,14 +16,14 @@ Your local date picks the daily green. Only your first daily round counts. Pract
 
 ## Develop
 
-You need [Bun](https://bun.com) 1.4.5 or later, plus Node.js 26 for the tests and the Cloudflare CLI.
+You need [Bun](https://bun.com) 1.4.5 or later, plus Node.js 26 for the tests.
 
 ```sh
 bun install
 bun run dev
 ```
 
-`dev` creates a local D1 database from `migrations/` and serves the game and its API together. No Cloudflare account is needed.
+`dev` creates a local D1 database from `migrations/` and serves the game and its API together at the address it prints. No Cloudflare account is needed.
 
 | Command             | What it does                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------- |
@@ -33,7 +33,24 @@ bun run dev
 | `bun run test`      | Physics, scoring and API tests against a real local D1                              |
 | `bun run terrain`   | Proves every daily and practice putt can be holed                                   |
 | `bun run smoke`     | Plays a round in Chromium (set `CHROMIUM_PATH` if it is not at `/usr/bin/chromium`) |
-| `bun run deploy`    | Builds, migrates the production database and deploys                                |
+| `bun run deploy`    | Deploys your own copy to Cloudflare                                                 |
+| `bun run destroy`   | Deletes that copy                                                                   |
+
+## Deploy
+
+[Alchemy](https://alchemy.run) builds the site, migrates the database and deploys the Worker. `alchemy.run.ts` describes the Worker and its database. Every stage is a separate copy with its own address and scores.
+
+| Stage         | Deployed by                                                     |
+| ------------- | --------------------------------------------------------------- |
+| `prod`        | Merging to `main`, once the checks pass                         |
+| `pr-<number>` | Opening or updating a pull request. Closing it deletes the copy |
+| `live_<you>`  | `bun run deploy` on your machine                                |
+
+A bot comments each preview's address on its pull request. Pull requests from forks get the checks but no preview. Alchemy refuses to delete `prod`.
+
+GitHub Actions needs two repository secrets, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs these account permissions: Workers Scripts Write, D1 Write, Secrets Store Write and Account Settings Write. To deploy from your machine, sign in once with `bun alchemy profile edit`.
+
+Migrations only go forward. Add a new file rather than editing one that has been deployed.
 
 ## How it fits together
 
@@ -41,7 +58,7 @@ bun run dev
 - **Scoring** (`scoring.js`): turns where a missed putt finished into points. The browser and the Worker share it, so deploy them together when it changes.
 - **Site** (`src/routes/`): a [TanStack Start](https://tanstack.com/start) app on Cloudflare Workers. It prerenders the page and serves the API.
 - **API** (`src/server/`): [Effect](https://effect.website) v4. The browser sends aim and power, never a score. The Worker replays the putts with the same simulation and stores the result.
-- **Data** (`migrations/`, `src/server/sql/`): Cloudflare D1. [Reylo](https://reylo.dev) types each query from the migrated local database, so a query that does not match the schema fails the type check. Browsers are stored only as a hash of their cookie.
+- **Data** (`migrations/`, `src/server/sql/`): Cloudflare D1. [Reylo](https://reylo.dev) types each query from a schema file that `bun run db:types` builds from the migrations, so a query that does not match the schema fails the type check. Browsers are stored only as a hash of their cookie.
 - **Greens** (`terrain/`): the daily calendar, practice pool and the solver that verifies them. See [terrain/README.md](terrain/README.md) for how to add more.
 - **Lint rules** (`tools/oxlint/anti-slop/`): a vendored copy of Dillon Mulroy's [anti-slop](https://github.com/dmmulroy/anti-slop).
 

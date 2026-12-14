@@ -1,3 +1,2 @@
-# Reylo reads the schema from cf's local D1 file, so `migrations/` stays the only source.
-# Create or update it with `bun run db:local`. The file name is the hash Miniflare derives from database_id.
-direct_url: sqlite:./.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/99b98e829c86fdb28f9f3613c0efee2be70d93c6ae660d6d4ca103ef11afba01.sqlite
+# Built from `migrations/` by `bun run db:types`.
+direct_url: sqlite:./reylo/schema.sqlite
