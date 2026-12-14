@@ -10,6 +10,15 @@ export const cupRadius = 0.15;
 export const ballRadius = 0.059;
 export const cupDepth = 0.235;
 
+// The ball and cup are drawn oversized so they read on a phone. Distances are
+// shown at their scale, taking the cup as a regulation 10.8 cm across.
+const metresPerUnit = 0.054 / cupRadius;
+
+/** Real metres from the ball's centre to the lip, the point where it would drop. */
+export function metresToLip([x, z], [cupX, cupZ]) {
+  return Math.max(0, hypot(x - cupX, z - cupZ) - cupRadius) * metresPerUnit;
+}
+
 // Preserve the original game for people who played before the catalogue shipped.
 function cedarBend() {
   const phase = launchDay * 2.4;
@@ -240,9 +249,8 @@ function roll({ cup, downhill, radius }, start, angle, power) {
     if (radius(x, z) > courseEdge) break;
   }
 
-  const leave = sunk ? 0 : hypot(x - cup[0], z - cup[1]);
-
-  const length = hypot(start[0] - cup[0], start[1] - cup[1]);
+  const leave = sunk ? 0 : metresToLip([x, z], cup);
+  const length = metresToLip(start, cup);
   const rest = radius(x, z);
 
   return {

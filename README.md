@@ -10,7 +10,7 @@ Drag back from the ball to set power, and sideways to aim. Release to keep the s
 
 Overview lets you study the terrain without changing your shot. During a putt, switch between the Chase, Side and Aerial cameras. Afterwards you can scrub, slow down or replay it from any of them.
 
-Holing a putt scores 100. A miss scores by how close it finishes compared with the length of the putt, and finishing no closer than you started scores 0. The fringe costs up to three quarters of those points, the rough takes the rest, and a ball that runs off the course scores 0. Three putts make a round out of 300.
+Holing a putt scores 100. A miss scores by how close it finishes to the lip of the cup compared with the length of the putt, and finishing no closer than you started scores 0. The fringe costs up to three quarters of those points, the rough takes the rest, and a ball that runs off the course scores 0. Three putts make a round out of 300.
 
 Your local date picks the daily green. Only your first daily round counts. Practice rounds never count. There is no account: an anonymous cookie keeps your streak and compares your round with everyone else's.
 

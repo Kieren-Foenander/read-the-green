@@ -27,6 +27,7 @@ import {
   dt,
   greenName,
   setCourse,
+  metresToLip,
 } from "./golf.js";
 import {
   dailyName,
@@ -221,8 +222,7 @@ function next() {
   $("#return").onclick = $("#view").onclick;
   ready = true;
   $("#number").textContent = i + 1 + " / 3";
-  const d = Math.hypot(start[0] - cup[0], start[1] - cup[1]);
-  $("#distance").textContent = d.toFixed(1) + " m";
+  $("#distance").textContent = metresToLip(start, cup).toFixed(1) + " m";
   panel
     .querySelectorAll("i")
     .forEach(

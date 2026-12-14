@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { courseForDay, launchDay, practiceCount } from "./golf.js";
+import {
+  courseForDay,
+  cupRadius,
+  launchDay,
+  metresToLip,
+  practiceCount,
+} from "./golf.js";
 import {
   courseEdge,
   greenEdge,
@@ -8,8 +14,6 @@ import {
   missScore,
   roughEdge,
 } from "./scoring.js";
-
-const distance = ([x, z], [a, b]) => Math.hypot(x - a, z - b);
 
 /** Every putt on a spread of daily and practice greens. */
 function* putts() {
@@ -29,7 +33,7 @@ function* putts() {
         ...course,
         start,
         label: `day ${day} putt ${i + 1}`,
-        length: distance(start, cup),
+        length: metresToLip(start, cup),
         bearing: Math.atan2(cup[0] - start[0], start[1] - cup[1]),
       };
     }
@@ -44,12 +48,12 @@ test("Charging the first Cedar Bend putt into the rough no longer earns 33", () 
   const steady = simulate(starts[0], bearing, 0.55);
 
   assert.equal(charged.lie, "rough");
-  assert.ok(charged.leave > 2.5 && charged.leave < 3);
+  assert.ok(charged.leave > 0.9 && charged.leave < 1.1);
   assert.ok(charged.score <= 5, `${charged.score} points`);
 
-  // A sensible putt on the same line keeps the score it always had.
+  // A sensible putt on the same line still scores well.
   assert.equal(steady.lie, "green");
-  assert.equal(steady.score, 71);
+  assert.equal(steady.score, 74);
 });
 
 test("Simulated scores agree with where the ball came to rest", () => {
@@ -84,7 +88,7 @@ test("Simulated scores agree with where the ball came to rest", () => {
         const [x, z] = path.at(-1);
 
         assert.equal(lie, lieAt(radius(x, z)), at);
-        assert.ok(Math.abs(leave - distance([x, z], cup)) < 1e-9, at);
+        assert.ok(Math.abs(leave - metresToLip([x, z], cup)) < 1e-9, at);
 
         if (leave >= length) assert.equal(score, 0, at);
 
@@ -108,10 +112,10 @@ test("Barely touching the ball is worth almost nothing from any start", () => {
 });
 
 test("Closer is never worse and a longer putt forgives the same miss", () => {
-  for (const length of [2.4, 4.5, 7.5]) {
+  for (const length of [0.8, 1.6, 2.7]) {
     let previous = 100;
 
-    for (let leave = 0.15; leave < 9; leave += 0.05) {
+    for (let leave = 0; leave < 3; leave += 0.02) {
       const score = missScore(leave, length, 0.3);
 
       assert.ok(score <= previous);
@@ -145,4 +149,20 @@ test("An equal miss is worth less the further it runs off the green", () => {
 
 test("A miss never reads as holed, however close it stops", () => {
   assert.equal(missScore(1e-9, 7, 0.1), 99);
+});
+
+test("A ball hanging on the lip reads as a centimetre and scores 98 or 99", () => {
+  const { starts, cup, simulate } = courseForDay(launchDay);
+  const resting = [cup[0] + cupRadius + 0.02, cup[1]];
+
+  assert.ok(metresToLip(resting, cup) < 0.01);
+
+  for (const start of starts) {
+    const length = metresToLip(start, cup);
+
+    assert.ok(missScore(metresToLip(resting, cup), length, 0.3) >= 98);
+
+    // An untouched ball is as far away as the distance shown before the putt.
+    assert.equal(simulate(start, 0, 0).leave, length);
+  }
 });

@@ -335,8 +335,11 @@ function rankHtml(rank) {
   return `<div class="rank field"><p>${place}</p><div class="track" aria-hidden="true"><i style="--at:${100 - topPercent}%"></i></div></div>`;
 }
 
-const distance = (metres) =>
-  metres < 1 ? `${Math.round(metres * 100)} cm` : `${metres.toFixed(2)} m`;
+function distance(metres) {
+  const cm = Math.max(1, Math.round(metres * 100));
+
+  return cm < 100 ? `${cm} cm` : `${metres.toFixed(2)} m`;
+}
 
 // Say when the ball left the green, since that costs points.
 const lies = {

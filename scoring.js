@@ -34,7 +34,8 @@ function share(radius) {
 
 /**
  * Points for a putt that stayed out of the cup, from 0 to 99.
- * The miss is measured against the length of the putt: leaving the ball no
+ * Both distances run to the lip of the cup, so a ball hanging on the edge loses
+ * next to nothing. The miss is measured against the length of the putt: leaving the ball no
  * closer than it started is worth nothing, from any distance.
  */
 export function missScore(leave, length, radius) {
