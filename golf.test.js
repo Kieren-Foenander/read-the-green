@@ -66,7 +66,7 @@ test("Speed and entry angle change rim outcomes", () => {
 
 test("The catalogue wraps without exhausting daily or practice rounds", () => {
   for (const [first, count, delta] of [
-    [launchDay + 1, daily.length, 1],
+    [launchDay, daily.length, 1],
     [-1, practice.length, -1],
   ]) {
     const a = courseForDay(first);
@@ -125,7 +125,7 @@ test("Each green's analytic break matches its rendered elevation", () => {
 test("Published pins, starts, outlines and elevations stay stable", () => {
   const hash = createHash("sha256");
 
-  for (let offset = 0; offset <= 720; offset++) {
+  for (let offset = 0; offset < 720; offset++) {
     const { greenName, cup, starts, height, edge } = courseForDay(
       launchDay + offset,
     );
@@ -147,7 +147,7 @@ test("Published pins, starts, outlines and elevations stay stable", () => {
 
   assert.equal(
     hash.digest("hex"),
-    "06097be2399a6a270f0be5cc4a6daa15f1ecd759e38e75f55459441108fff5ac",
+    "256a9e93eaed2aa8a566439ee3b5d7a3c318bab9e63ce9c6ff8ddb83a8fe21de",
   );
 });
 

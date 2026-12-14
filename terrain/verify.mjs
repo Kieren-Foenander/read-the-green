@@ -217,7 +217,6 @@ if (process.argv.includes("--generate") || extend) {
   assert.equal(greens.length, cycle);
   assert.equal(new Set(greens.map(([name]) => name)).size, cycle);
   const signatures = new Set();
-  assert.ok(check(courseForDay(launchDay)), "Cedar Bend");
 
   for (const [pool, rounds] of [
     [daily, 20],
@@ -233,7 +232,7 @@ if (process.argv.includes("--generate") || extend) {
           cycle,
         );
       const [id, seed] = pool[i];
-      const day = pool === daily ? launchDay + 1 + i : -1 - i;
+      const day = pool === daily ? launchDay + i : -1 - i;
       const course = courseForDay(day);
       const label = course.greenName + " day " + day;
       assert.equal(course.greenName, greens[id][0], label);
@@ -256,8 +255,8 @@ if (process.argv.includes("--generate") || extend) {
       daily.length +
       " daily and " +
       practice.length +
-      " practice layouts plus Cedar Bend. All " +
-      (signatures.size + 1) * 3 +
+      " practice layouts. All " +
+      signatures.size * 3 +
       " putts sank at five neighbouring control settings.",
   );
 }
