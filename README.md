@@ -48,7 +48,7 @@ bun run dev
 
 A bot comments each preview's address on its pull request. Pull requests from forks get the checks but no preview. Alchemy refuses to delete `prod`.
 
-GitHub Actions needs two repository secrets, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs these account permissions: Workers Scripts Write, D1 Write, Secrets Store Write and Account Settings Write. To deploy from your machine, sign in once with `bun alchemy profile edit`.
+GitHub Actions needs two repository secrets, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs these account permissions: Workers Scripts Write, D1 Write, Secrets Store Write and Account Settings Write. It also needs Zone Read, Workers Routes Write and Dynamic URL Redirects Write on the zone of the live domain. To deploy from your machine, sign in once with `bun alchemy profile edit`.
 
 Migrations only go forward. Add a new file rather than editing one that has been deployed.
 
