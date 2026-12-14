@@ -1,4 +1,5 @@
 import { state } from "./store.js";
+import { tickOnDrag, tickOnTap } from "./touch.js";
 
 const clips = import.meta.glob("./assets/audio/*.wav", {
   eager: true,
@@ -57,40 +58,34 @@ export const isApple =
   /iP(hone|ad|od)/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-// Safari has no vibration API. Toggling a native switch gives a system tick instead.
-let tickSwitch;
+// Scripts cannot make an iPhone tick, so touch.js puts native switches under the finger.
+const nativeTicks = !vibrates && isApple;
 
-if (!vibrates && isApple) {
-  tickSwitch = document.createElement("label");
-  tickSwitch.ariaHidden = "true";
-  tickSwitch.className = "tick-switch";
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.tabIndex = -1;
-  input.setAttribute("switch", "");
-  tickSwitch.append(input);
-  document.body.append(tickSwitch);
-}
+if (nativeTicks) tickOnTap();
 
-export const hapticSupport = vibrates ? "full" : tickSwitch ? "basic" : "none";
+export const hapticSupport = vibrates ? "full" : nativeTicks ? "basic" : "none";
 
 /** Alternating on and off times in milliseconds, as navigator.vibrate takes them. */
 export function haptic(...pattern) {
-  if (!state.settings.haptics) return;
-
-  if (vibrates) {
-    navigator.vibrate(pattern);
-
-    return;
-  }
-
-  if (!tickSwitch) return;
-  let delay = 0;
-  pattern.forEach((duration, i) => {
-    if (i % 2 === 0) setTimeout(() => tickSwitch.click(), delay);
-    delay += duration;
-  });
+  if (vibrates && state.settings.haptics) navigator.vibrate(pattern);
 }
+
+/** Lets a drag on this element tick. Returns the surface that takes its touches. */
+export function dragHaptics(element) {
+  if (!nativeTicks)
+    return { surface: element, tick: (duration) => haptic(duration) };
+
+  return tickOnDrag(element);
+}
+
+export function applyHaptics() {
+  document.documentElement.classList.toggle(
+    "no-haptics",
+    !state.settings.haptics,
+  );
+}
+
+applyHaptics();
 
 const systemReduced = matchMedia("(prefers-reduced-motion: reduce)");
 

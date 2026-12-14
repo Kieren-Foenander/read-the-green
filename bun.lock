@@ -10,6 +10,7 @@
         "@tanstack/react-router": "^1.171.0",
         "@tanstack/react-start": "^1.170.1",
         "effect": "^4.2.1",
+        "ios-haptics": "^3.3.0",
         "lucide": "^1.91.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -417,6 +418,8 @@
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin", "hasInstallScript": true }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
 
     "gensync": ["gensync@1.0.0-beta.2", "", {}, "sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg=="],
+
+    "ios-haptics": ["ios-haptics@3.3.0", "", {}, "sha512-iaRiaiLml/l3TvuTzGRPHVEo5gj2xV+CdTLs61cxAa/CCtRumALebwTMgUTloO4Xz/SHsZFSzOYZG2sbQzyQlg=="],
 
     "isbot": ["isbot@5.2.5", "", {}, "sha512-gspMa/NLiRYqjwiqbvtnUdqNTkeERrELY3L8ZmVmpqiX0k28zyu9mrMYNNQACbhUhIVaD4kVlTmoCIb0/9FUFA=="],
 
