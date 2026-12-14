@@ -50,7 +50,6 @@ nav,
 .brand,
 button,
 #panel,
-#hint,
 .label,
 #dots,
 small {
@@ -132,8 +131,7 @@ button:active:not(:disabled) {
     background: white;
   }
 }
-button svg,
-#hint svg {
+button svg {
   width: 20px;
   height: 20px;
   stroke-width: 1.8;
@@ -144,6 +142,7 @@ button svg,
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 12px;
   padding: 0 var(--edge);
 }
 .tabs {
@@ -180,35 +179,24 @@ button svg,
 .tabs button[aria-selected="true"] {
   color: var(--ink);
 }
-.pill {
-  width: auto;
-  height: 44px;
-  gap: 6px;
-  padding: 0 14px;
-  border-radius: 22px;
-  border-color: transparent;
-  background: none;
-}
-.pill span {
+#stats span {
   display: flex;
 }
-.pill b {
-  font-size: 13px;
+#stats b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
-.pill svg {
-  width: 17px;
-  height: 17px;
+#stats.streak {
+  width: auto;
+  min-width: 44px;
+  gap: 4px;
+  padding: 0 10px;
+  border-radius: 22px;
 }
-#streak {
+#stats.streak:not(.lit) {
   color: var(--soft);
 }
-#streak b {
-  color: inherit;
-}
-#streak.lit {
-  color: var(--ink);
-}
-#streak.lit svg {
+#stats.lit svg {
   color: #d9641f;
   fill: #f6b64a;
 }
@@ -222,33 +210,36 @@ main {
   text-align: center;
 }
 #heading {
-  pointer-events: none;
-  margin-top: 1.4vh;
+  min-width: 0;
+  text-align: left;
 }
 small {
   justify-content: center;
-  gap: 13px;
   font-weight: 800;
   letter-spacing: 2.2px;
   color: var(--gold);
   font-size: 12px;
   text-transform: uppercase;
 }
-#heading small::before,
-#heading small::after {
-  content: "";
-  width: 34px;
-  height: 1px;
-  background: #b6a477;
+#heading small {
+  justify-content: start;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
 }
 h1,
 h2 {
-  font: normal clamp(34px, 5vh, 60px) / 1.12 "DM Serif Display";
-  letter-spacing: -0.035em;
-  margin: 4px 0;
+  font: normal 22px/1.15 "DM Serif Display";
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .swapping canvas,
-main:has(.swapping) h1 {
+#app:has(.swapping) h1 {
   opacity: 0;
 }
 canvas,
@@ -601,6 +592,12 @@ strong {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+strong em {
+  margin-left: 9px;
+  font: 600 13px "DM Sans Variable";
+  letter-spacing: 0;
+  color: var(--soft);
+}
 #panel #putt {
   flex: 1;
 }
@@ -649,18 +646,6 @@ strong {
   40% {
     scale: 1.14;
   }
-}
-#hint {
-  justify-content: center;
-  margin-top: 10px;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--soft);
-  font-weight: 500;
-  min-height: 22px;
-}
-#hint svg {
-  width: 17px;
 }
 .burst {
   position: absolute;
@@ -743,6 +728,7 @@ article {
 }
 h2 {
   font-size: 36px;
+  letter-spacing: -0.035em;
   margin: 8px 24px 16px;
 }
 h3 {
@@ -1174,7 +1160,7 @@ article textarea {
 }
 
 /* Wide screens share one line between the brand, modes and menu. */
-@media (min-width: 761px) {
+@media (min-width: 960px) {
   #modes {
     height: 0;
     top: -22px;
@@ -1182,10 +1168,6 @@ article textarea {
   }
   #modes > * {
     pointer-events: auto;
-  }
-  .pill {
-    position: absolute;
-    left: calc(50% + 112px);
   }
 }
 @media (max-width: 760px) {
@@ -1210,17 +1192,14 @@ article textarea {
     background: none;
   }
   #modes {
-    justify-content: space-between;
-    padding: 4px 6px 0 12px;
+    justify-content: start;
+    padding: 4px 8px 0;
+  }
+  #new-green {
+    margin-left: auto;
   }
   .tabs button {
     width: 88px;
-  }
-  #heading {
-    margin-top: 1.2vh;
-  }
-  h1 {
-    margin: 2px 0;
   }
   #course {
     margin: 0.7vh 8px 10px;
@@ -1262,9 +1241,6 @@ article textarea {
   }
   strong {
     font-size: 20px;
-  }
-  #hint {
-    margin-top: 8px;
   }
 
   /* Sheets rise from the bottom, within thumb reach. */
@@ -1327,11 +1303,15 @@ article textarea {
   .brand {
     font-size: 20px;
   }
-  .tabs button {
-    width: 78px;
+  #modes {
+    gap: 8px;
   }
-  .pill {
-    padding: 0 8px;
+  .tabs button {
+    width: 74px;
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 18px;
   }
   #panel {
     padding: 10px;
@@ -1352,19 +1332,9 @@ article textarea {
     top: 52%;
     gap: 62px;
   }
-  #heading small {
-    display: none;
-  }
-  h1 {
-    font-size: 26px;
-    margin: 0;
-  }
   #panel {
     min-height: 64px;
     padding-block: 8px;
-  }
-  #hint {
-    margin-top: 4px;
   }
   footer {
     margin-bottom: 4px;
@@ -1375,7 +1345,7 @@ article textarea {
 @media (max-height: 500px) and (min-width: 560px) {
   #app {
     display: grid;
-    grid-template: auto auto auto 1fr / 1fr 300px;
+    grid-template: auto auto 1fr / 1fr 300px;
   }
   main {
     display: contents;
@@ -1403,26 +1373,29 @@ article textarea {
     grid-area: 2 / 2;
     height: auto;
     top: 0;
-    justify-content: space-between;
+    justify-content: start;
     padding: 2px 4px 0 0;
+    flex-wrap: wrap;
+  }
+  #heading {
+    order: 1;
+    width: 100%;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  #new-green {
+    margin-left: auto;
   }
   .tabs button {
     width: 80px;
   }
-  .pill {
-    position: static;
-    padding: 0 10px;
-  }
-  #heading {
-    grid-area: 3 / 2;
-    margin-top: 10px;
-  }
   #course {
-    grid-area: 1 / 1 / 5 / 2;
+    grid-area: 1 / 1 / 4 / 2;
     margin: 8px 12px 8px 8px;
   }
   footer {
-    grid-area: 4 / 2;
+    grid-area: 3 / 2;
     align-self: end;
     width: auto;
     margin: 0 10px 8px 0;
@@ -1448,9 +1421,6 @@ article textarea {
   }
   .overhead .camera button + button {
     border: none;
-  }
-  #heading small {
-    display: flex;
   }
   #panel #return {
     padding: 0 10px;
