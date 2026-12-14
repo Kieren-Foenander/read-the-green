@@ -74,7 +74,7 @@
         </div>
         <div id="heading">
           <small id="title">Daily putting</small>
-          <h1>&nbsp;</h1>
+          <h1>Read the Green</h1>
         </div>
         <button id="new-green" aria-label="New green" hidden></button>
       </div>
@@ -157,7 +157,51 @@
       <dialog aria-labelledby="sheet-title">
         <div id="grab" aria-hidden="true"></div>
         <button id="close" aria-label="Close"></button>
-        <article></article>
+        <article>
+          <small>How to play</small>
+          <h2 id="sheet-title">One green, three putts</h2>
+          <ol class="how">
+            <li>
+              <b>Read it.</b> The grid bends with the ground. Overview shows the
+              whole green from above and Pan looks around from the ball.
+            </li>
+            <li>
+              <b>Pull back.</b> Down adds power. Left aims right and right aims
+              left, like drawing back a slingshot. Lift your finger and the shot
+              stays set.
+            </li>
+            <li>
+              <b>Putt.</b> The dotted line shows direction, not the break. Give
+              it more uphill and less downhill.
+            </li>
+          </ol>
+          <p>
+            The cup is worth 100. A miss scores by how close you finish for the
+            length of the putt. Finish no closer than you started and it’s 0.
+          </p>
+          <p>
+            The fringe costs you points, the rough takes most of them and
+            running off the course scores 0. Three putts make a round out of
+            300.
+          </p>
+          <p>
+            Everyone gets the same daily green and one try at it. A new one
+            opens at midnight your time. Practice has more than 200 other greens
+            and never affects your daily score.
+          </p>
+          <p>
+            After a putt, switch between Chase, Side and Aerial to watch it
+            again.
+          </p>
+          <p class="keys">
+            <span><kbd>←</kbd> <kbd>→</kbd> aim</span
+            ><span><kbd>↑</kbd> <kbd>↓</kbd> power</span
+            ><span><kbd>Enter</kbd> putt</span
+            ><span><kbd>Esc</kbd> start over</span>
+          </p>
+          <button class="primary" id="got">Got it</button>
+          <p class="fine"><a href="/about">More about the game</a></p>
+        </article>
       </dialog>
       <div id="toast" role="status" popover="manual"></div>
       <div id="spoken" class="sr-only" aria-live="polite"></div>

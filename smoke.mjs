@@ -103,6 +103,7 @@ try {
 
   // Help, settings and their saved state
   await page.click("#help");
+  assert.match(await text("article"), /One green, three putts/);
   await page.click("#got");
   await page.click("#slope");
   assert.equal((await saved()).settings.grid, false);
@@ -339,6 +340,22 @@ try {
 
     assert.deepEqual(spills, [], `${width}×${height}`);
   }
+
+  // The About page scrolls, fits a phone and leads back to the game.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(new URL("/about", base).href);
+  assert.equal(new URL(page.url()).pathname, "/about");
+  assert.ok(
+    await page
+      .locator(".page")
+      .evaluate(
+        (element) =>
+          element.scrollHeight > element.clientHeight &&
+          element.scrollWidth <= element.clientWidth,
+      ),
+  );
+  await page.locator(".play").last().click();
+  await open();
 
   assert.deepEqual(errors, []);
   console.log("Smoke test passed");
