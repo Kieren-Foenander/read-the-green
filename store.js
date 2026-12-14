@@ -1,7 +1,7 @@
 import { launchDay, practiceCount } from "./golf.js";
 
 // Everything the player owns lives in this one entry. There is no account.
-const key = "read-the-green:1";
+const key = "read-the-green:2";
 
 const emptyPractice = () => ({
   number: 1,

@@ -19,57 +19,6 @@ export function metresToLip([x, z], [cupX, cupZ]) {
   return Math.max(0, hypot(x - cupX, z - cupZ) - cupRadius) * metresPerUnit;
 }
 
-// Preserve the original game for people who played before the catalogue shipped.
-function cedarBend() {
-  const phase = launchDay * 2.4;
-  const cup = [0.6 + 0.45 * sin(phase), -1.85 + 0.25 * cos(phase)];
-
-  const starts = [
-    [-0.95, 2.55],
-    [4.85, 0.65],
-    [-4.55, 1.25],
-  ];
-
-  function height(x, z) {
-    return (
-      0.095 * sin(0.85 * x + phase + 0.3 * z) +
-      0.066 * cos(1.1 * z - 0.32 * x + phase) +
-      0.035 * sin(x + z) +
-      0.012 * z
-    );
-  }
-
-  function downhill(x, z) {
-    return [
-      (height(x - 0.01, z) - height(x + 0.01, z)) * 50,
-      (height(x, z - 0.01) - height(x, z + 0.01)) * 50,
-    ];
-  }
-
-  function edge(t) {
-    return (
-      1 +
-      0.046 * cos(3 * t + 0.6) +
-      0.052 * sin(4 * t - 0.7) +
-      0.023 * sin(7 * t)
-    );
-  }
-
-  function radius(x, z) {
-    return hypot(x / 8, z / 5.35) / edge(Math.atan2(z / 5.35, x / 8));
-  }
-
-  return {
-    greenName: "Cedar Bend",
-    cup,
-    starts,
-    height,
-    downhill,
-    edge,
-    radius,
-  };
-}
-
 export function playable(terrain) {
   return {
     ...terrain,
@@ -82,17 +31,15 @@ export function courseForDay(date) {
   if (!Number.isSafeInteger(date))
     throw new RangeError("Expected an integer calendar day");
   const pool = date < 0 ? practice : daily;
-  const slot = date < 0 ? -date - 1 : date - launchDay - 1;
+  const slot = date < 0 ? -date - 1 : date - launchDay;
 
   const [index, seed] =
     pool[((slot % pool.length) + pool.length) % pool.length];
 
-  const terrain = date === launchDay ? cedarBend() : layout(index, seed);
-
   return {
     day: date,
     environment: environmentForDay(date, launchDay),
-    ...playable(terrain),
+    ...playable(layout(index, seed)),
   };
 }
 

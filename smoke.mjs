@@ -12,7 +12,7 @@ if (!base) {
   base = server.resolvedUrls.local[0];
 }
 
-const storageKey = "read-the-green:1";
+const storageKey = "read-the-green:2";
 let browser;
 
 try {

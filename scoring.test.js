@@ -40,20 +40,20 @@ function* putts() {
   }
 }
 
-test("Charging the first Cedar Bend putt into the rough no longer earns 33", () => {
-  const { starts, cup, simulate } = courseForDay(launchDay);
-  const [x, z] = starts[0];
-  const bearing = Math.atan2(cup[0] - x, z - cup[1]);
-  const charged = simulate(starts[0], bearing - 0.25, 0.95);
-  const steady = simulate(starts[0], bearing, 0.55);
+test("Charging into the rough and staying far from the cup earns next to nothing", () => {
+  let charges = 0;
 
-  assert.equal(charged.lie, "rough");
-  assert.ok(charged.leave > 0.9 && charged.leave < 1.1);
-  assert.ok(charged.score <= 5, `${charged.score} points`);
+  for (const { start, length, bearing, simulate, label } of putts()) {
+    for (const turn of [-0.25, 0.25]) {
+      const { lie, leave, score } = simulate(start, bearing + turn, 0.95);
 
-  // A sensible putt on the same line still scores well.
-  assert.equal(steady.lie, "green");
-  assert.equal(steady.score, 74);
+      if (lie !== "rough" || leave < length * 0.6) continue;
+      charges++;
+      assert.ok(score <= 10, `${label}: ${score} points`);
+    }
+  }
+
+  assert.ok(charges > 10);
 });
 
 test("Simulated scores agree with where the ball came to rest", () => {

@@ -1,6 +1,6 @@
 # The green calendar
 
-One day is one green, one cup and three positions. Cedar Bend is the original round on 14 December 2026. The following 720 dates through 3 December 2028 use 36 hand-designed surfaces. Each block of 36 days visits every surface once with a new pin and three new starts. A separate catalogue contains 252 practice rounds.
+One day is one green, one cup and three positions. The 720 dates from 14 December 2026 through 2 December 2028 use 36 hand-designed surfaces. Each block of 36 days visits every surface once with a new pin and three new starts. A separate catalogue contains 252 practice rounds.
 
 The calendar uses the local civil date as an integer day since the Unix epoch. The client and Worker look up the same entry for that number. Future dates wrap through the approved daily pool if it has no new entries. No midnight task, database row or network request is required to select a green.
 
