@@ -1,0 +1,51 @@
+{
+  "name": "read-the-green",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "bun run db:local && cf dev",
+    "build": "bun run db:local && cf build",
+    "preview": "vite preview",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix && bun run fmt",
+    "typecheck": "bun run db:local && cf workers types && tsc --noEmit --runExternalCode",
+    "test": "node --import reylo/register --test",
+    "terrain": "node terrain/verify.mjs",
+    "smoke": "bun run db:local && node smoke.mjs",
+    "db:local": "cf d1 migrations apply b0a2c85e-3876-4c48-b7bf-58d0e9a02650 --local",
+    "db:remote": "cf d1 migrations apply b0a2c85e-3876-4c48-b7bf-58d0e9a02650",
+    "deploy": "bun run build && bun run db:remote && cf deploy --prebuilt",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test && bun run terrain && bun run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "effect": "^4.2.1",
+    "lucide": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reylo": "^0.11.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "@oxlint/plugins": "1.97.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.1.0",
+    "miniflare": "5.20261208.1",
+    "oxlint": "1.97.0",
+    "playwright": "^1.66.0",
+    "typescript": "7.1.1-rc",
+    "vite": "^8.4.2"
+  }
+}

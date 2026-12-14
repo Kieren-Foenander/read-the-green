@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CF_SEND_TELEMETRY: "false"
+
+jobs:
+  check:
+    name: Lint, types, tests, greens and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # Reads the Bun version from packageManager in package.json.
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run fmt:check
+      - run: bun run lint
+      - run: bun run build
+      - run: git diff --exit-code src/routeTree.gen.ts
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run terrain
+      # Validates the Worker bundle and configuration. Needs no Cloudflare credentials.
+      - run: bunx cf deploy --prebuilt --dry-run
+
+  play:
+    name: Play a round
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run build
+      - name: Play the production build
+        run: |
+          export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          bun run preview --host 127.0.0.1 --port 4173 --strictPort &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:4173/
+          BASE_URL=http://127.0.0.1:4173 node smoke.mjs

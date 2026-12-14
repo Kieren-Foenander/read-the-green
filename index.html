@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Read the Green · A daily putting game</title>
+    <meta
+      name="description"
+      content="One green a day, three putts. Read the slope, pick your line and see how you rank. Free in your browser with no account."
+    />
+    <meta name="theme-color" content="#f8f6ee" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Read the Green" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Read the Green" />
+    <meta
+      property="og:description"
+      content="One green a day. Three putts. How close can you get?"
+    />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 60 60" aria-hidden="true">
+            <ellipse cx="29" cy="46" rx="28" ry="11" fill="#245542" />
+            <ellipse cx="26" cy="44" rx="9" ry="4" fill="#fff9eb" />
+            <path
+              d="M26 44V5"
+              stroke="#193e31"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path fill="#e75536" d="M28 5L54 13 28 22Z" /></svg
+          >Read the Green
+        </div>
+        <nav aria-label="Game menu">
+          <button id="help" aria-label="How to play"></button
+          ><button id="stats" aria-label="Statistics"></button
+          ><button id="settings" aria-label="Settings"></button>
+        </nav>
+      </header>
+      <div id="modes">
+        <div class="tabs" role="tablist" aria-label="Game mode">
+          <button
+            role="tab"
+            id="daily-tab"
+            data-mode="daily"
+            aria-controls="play"
+            aria-selected="true"
+          >
+            Daily</button
+          ><button
+            role="tab"
+            id="practice-tab"
+            data-mode="practice"
+            aria-controls="play"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Practice
+          </button>
+        </div>
+        <button id="streak" class="pill"><span></span><b></b></button>
+        <button id="new-green" class="pill" hidden>
+          <span></span><b>New green</b>
+        </button>
+      </div>
+      <main id="play" role="tabpanel" aria-labelledby="daily-tab">
+        <section id="heading">
+          <small id="title">Daily putting</small>
+          <h1>&nbsp;</h1>
+        </section>
+        <div id="course" class="swapping">
+          <canvas
+            tabindex="0"
+            aria-label="Putting green. Pull left to aim right, right to aim left and down to build power. Press Putt to shoot. Keyboard controls in How to play."
+          ></canvas>
+          <div id="coach" aria-hidden="true">
+            <i></i><span>Pull back for power</span>
+          </div>
+          <div class="power">
+            <span id="bolt" aria-hidden="true"></span>
+            <div
+              id="meter"
+              role="meter"
+              aria-label="Shot power"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div></div>
+            </div>
+          </div>
+          <div id="angles" role="group" aria-label="Follow camera">
+            <button>Chase</button><button>Side</button><button>Aerial</button>
+          </div>
+          <div id="playback">
+            <button id="replay" aria-label="Replay shot"></button>
+            <input
+              id="timeline"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Scrub shot replay"
+            />
+            <button id="speed" aria-label="Slow motion" aria-pressed="false">
+              ½×
+            </button>
+          </div>
+          <button id="look" aria-pressed="false">
+            <span></span><b>Pan</b>
+          </button>
+          <div class="camera">
+            <button id="plus" aria-label="Zoom in" title="Zoom in"></button>
+            <button id="minus" aria-label="Zoom out" title="Zoom out"></button>
+            <button
+              id="home"
+              aria-label="Reset camera"
+              title="Reset camera"
+            ></button>
+          </div>
+          <div class="tools">
+            <button id="view"><span></span><b>Overview</b></button>
+            <button
+              id="slope"
+              aria-label="Show terrain grid"
+              aria-pressed="true"
+              title="Terrain grid"
+            ></button>
+          </div>
+        </div>
+        <footer>
+          <div id="panel">
+            <div class="putts">
+              <span class="label">Putt <b id="number">1 / 3</b></span>
+              <div id="dots"><i></i><i></i><i></i></div>
+            </div>
+            <div>
+              <span class="label">Distance</span
+              ><strong id="distance">&nbsp;</strong>
+            </div>
+            <button id="return" class="primary">Back to ball</button>
+            <button id="putt" class="primary" disabled>Putt</button>
+          </div>
+          <div id="hint" aria-live="polite"></div>
+        </footer>
+      </main>
+      <dialog aria-labelledby="sheet-title">
+        <div id="grab" aria-hidden="true"></div>
+        <button id="close" aria-label="Close"></button>
+        <article></article>
+      </dialog>
+      <div id="toast" role="status" popover="manual"></div>
+      <div id="spoken" class="sr-only" aria-live="polite"></div>
+      <noscript
+        ><p class="notice">
+          Read the Green needs JavaScript. Turn it on to play today’s green.
+        </p></noscript
+      >
+    </div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

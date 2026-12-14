@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#7c3aed"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">RT</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><ellipse cx="29" cy="46" rx="28" ry="11" fill="#245542"/><ellipse cx="26" cy="44" rx="9" ry="4" fill="#fff9eb"/><path d="M26 44V5" stroke="#193e31" stroke-width="3" stroke-linecap="round"/><path fill="#e75536" d="M28 5L54 13 28 22Z"/></svg>
